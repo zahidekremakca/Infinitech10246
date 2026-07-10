@@ -28,7 +28,7 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
         TalonFXConfiguration feederConfigs = new TalonFXConfiguration();
 
         // Shooter Ayarları
-        shooterConfigs.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
+        shooterConfigs.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         shooterConfigs.MotorOutput.NeutralMode = NeutralModeValue.Coast;
         
         // Shooter Akım ve Voltaj Ayarları
@@ -49,7 +49,7 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
         shooterConfigs.Slot0.kV = 0.011; // 0.115'den 0.011'e düzeltildi (Hız kontrolü için kritik)
 
         // Feeder Ayarları (Shooter'ın zıttı yöne dönecek şekilde ayarlandı)
-        feederConfigs.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
+        feederConfigs.MotorOutput.Inverted = InvertedValue.CounterClockwise_Positive;
         feederConfigs.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
         // Feeder Akım Ayarları (Sıkışma durumunda motoru korumak için daha düşük limit)
@@ -86,9 +86,16 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
         double targetRPS = targetRPM / 60.0;
         shooterMotor.setControl(new VelocityDutyCycle(-targetRPS));
 
+<<<<<<< HEAD
         // Shooter hızı hedef hıza ulaştıysa (tolerans dahilinde) feeder'ı çalıştır
         if (shooterMotor.getVelocity().getValueAsDouble() >= (targetRPS - kShooterTolerance)) {
             feederMotor.setControl(new DutyCycleOut(-0.6));
+=======
+        double currentRPS = shooterMotor.getVelocity().getValueAsDouble();
+    
+        if (Math.abs(currentRPS) >= Math.abs(targetRPS) - kShooterTolerance) {
+            feederMotor.setControl(new DutyCycleOut(0.6));
+>>>>>>> 79b5cc93f1daa83f2314d390560d57f96e1f6647
         } else {
             feederMotor.setControl(new DutyCycleOut(0));
         }
@@ -140,6 +147,7 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
     }
     
 
+<<<<<<< HEAD
     //otonom komutları 
     // Otonom için akıllı atış komutu
     public Command shooterAc() {
@@ -151,6 +159,9 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
             shooterKapat();
         });
     }
+=======
+    
+>>>>>>> 79b5cc93f1daa83f2314d390560d57f96e1f6647
 
     public void shooterKapat() {
         // motor.set(0);
@@ -159,12 +170,7 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
 
     }
 
-    // PathPlanner'da kullanacağın komut halleri:
-    public Command shooterAcKomutu() {
-        // Otonomda komutun bir noktada bitmesi için süre sınırı ekliyoruz (Örn: 3 saniye)
-        return shooterAc();
-    }
-
+   
     public Command shooterKapatKomutu() {
         return new InstantCommand(() -> this.shooterKapat(), this);
     }
