@@ -116,7 +116,7 @@ public class RobotContainer {
         );
 
         joystick.start().onTrue(Commands.runOnce(() -> {
-        String musicPath = Filesystem.getDeployDirectory().getAbsoluteFile() + "/output.chrp";
+        String musicPath = Filesystem.getDeployDirectory().getAbsoluteFile() + "/satisfaction.chrp";
         m_orchestra.loadMusic(musicPath);
         m_orchestra.play();
         }));

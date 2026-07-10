@@ -84,11 +84,11 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
     public void runShooterWithRPM(double targetRPM) {
         this.m_activeTargetRPM = targetRPM;
         double targetRPS = targetRPM / 60.0;
-        shooterMotor.setControl(new VelocityDutyCycle(targetRPS));
+        shooterMotor.setControl(new VelocityDutyCycle(-targetRPS));
 
         // Shooter hızı hedef hıza ulaştıysa (tolerans dahilinde) feeder'ı çalıştır
         if (shooterMotor.getVelocity().getValueAsDouble() >= (targetRPS - kShooterTolerance)) {
-            feederMotor.setControl(new DutyCycleOut(0.6));
+            feederMotor.setControl(new DutyCycleOut(-0.6));
         } else {
             feederMotor.setControl(new DutyCycleOut(0));
         }
@@ -100,8 +100,8 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
     public Command reverseShooterCommand() {
         return run(() -> {
             // İki motoru da düşük güçte ters yöne döndür
-            shooterMotor.setControl(new DutyCycleOut(-0.9));
-            feederMotor.setControl(new DutyCycleOut(-0.9));
+            shooterMotor.setControl(new DutyCycleOut(0.9));
+            feederMotor.setControl(new DutyCycleOut(0.9));
         }).finallyDo(this::stop);
     }
 
@@ -112,8 +112,8 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
     public Command feederSequenceCommand() {
         return run(() -> {
             // Shooter'ı hedef hıza sür (CCW pozitif olacak şekilde)
-            shooterMotor.setControl(new VelocityDutyCycle(m_defaultTargetRPS));
-            feederMotor.setControl(new DutyCycleOut(-0.7)); // Feeder'ı sürekli çalıştır (tuş bırakılana kadar)
+            shooterMotor.setControl(new VelocityDutyCycle(-m_defaultTargetRPS));
+            feederMotor.setControl(new DutyCycleOut(0.7)); // Feeder'ı sürekli çalıştır (tuş bırakılana kadar)
         }).finallyDo(this::stop);
 
     }
@@ -121,8 +121,8 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
     public Command humanfeederCommand() {
         return run(() -> {
             // Shooter'ı hedef hıza sür (CCW pozitif olacak şekilde)
-            shooterMotor.setControl(new VelocityDutyCycle(-m_defaultTargetRPS));
-            feederMotor.setControl(new DutyCycleOut(0.8)); // Feeder'ı sürekli çalıştır (tuş bırakılana kadar)
+            shooterMotor.setControl(new VelocityDutyCycle(m_defaultTargetRPS));
+            feederMotor.setControl(new DutyCycleOut(-0.8)); // Feeder'ı sürekli çalıştır (tuş bırakılana kadar)
         }).finallyDo(this::stop);
     }
     public Command feederStop() {
@@ -145,7 +145,7 @@ private final TalonFX feederMotor = new TalonFX(9, TunerConstants.kCANBus);
     public Command shooterAc() {
         // 'run' komutu, Deadline Group içindeki süre bitene kadar her 20ms'de bir çalışır
         return run(() -> {
-            runShooterWithRPM(m_defaultTargetRPS * 60.0);
+            runShooterWithRPM(-m_defaultTargetRPS * 60.0);
         }).finallyDo((interrupted) -> {
             // Komut bittiğinde veya otonom süresi dolduğunda motorları durdur
             shooterKapat();
